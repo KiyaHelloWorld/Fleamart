@@ -1,0 +1,2 @@
+-- Part C (Steps 3 and 4): tables and security rules. Type the SQL from the blueprint here,
+-- then paste it into Supabase: SQL Editor > New query > Run.
