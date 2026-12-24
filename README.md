@@ -5,33 +5,47 @@ Find bazaars and flea markets for small sellers in Metro Manila.
 ## File structure
 
 ```
-fleamart-app/
-├── app/                          # Pages (Next.js App Router)
+Fleamart/
+├── app/                              # Pages and routes (Next.js App Router)
+│   ├── admin/
+│   │   └── page.tsx                  # Admin home (only admins can see it)
+│   ├── auth/
+│   │   └── callback/
+│   │       └── route.ts              # Turns the magic link into a login session
+│   ├── login/
+│   │   ├── actions.ts                # Server action: sends the magic link
+│   │   └── page.tsx                  # Admin login form
 │   ├── favicon.ico
 │   ├── globals.css
-│   ├── layout.tsx                # Wraps every page
+│   ├── layout.tsx                    # Wraps every page
 │   ├── page.module.css
-│   └── page.tsx                  # Home page
+│   └── page.tsx                      # Home page: Now / This weekend / Upcoming
 │
-├── lib/                          # Backend logic (no screens)
-│   ├── supabase/
-│   │   └── server.ts             # Supabase connection
-│   └── events/
-│       ├── types.ts              # What an event looks like
-│       ├── status.ts             # Now / this weekend / upcoming rules
-│       └── repo.ts               # Read events from the database
+├── lib/                              # Backend logic (no screens)
+│   ├── auth/
+│   │   ├── admin.ts                  # requireAdmin(): blocks non-admins
+│   │   └── is-admin.ts               # isAdmin(): checks ADMIN_EMAILS
+│   ├── events/
+│   │   ├── repo.ts                   # listPublicEvents, getPublicEventBySlug
+│   │   ├── status.ts                 # liveBucket, groupForHome, canApply
+│   │   └── types.ts                  # FleaEvent and related types
+│   └── supabase/
+│       ├── admin.ts                  # Full-access client (secret key, server only)
+│       └── server.ts                 # Normal client (public key + login cookies)
 │
 ├── supabase/
 │   └── migrations/
-│       └── 0001_init.sql         # Tables + security rules
+│       └── 0001_init.sql             # events table + security rules + sample data
 │
 ├── tests/
+│   ├── auth/
+│   │   └── is-admin.test.ts          # Tests for isAdmin()
 │   └── events/
-│       └── status.test.ts        # Tests for the date rules
+│       └── status.test.ts            # Tests for the date rules
 │
-├── public/                       # Images and icons
+├── public/                           # Images and icons
 │
-├── .env.local                    # Supabase keys (never commit)
+├── .env                              # Keys and settings (never commit)
 ├── .gitignore
 ├── AGENTS.md
 ├── eslint.config.mjs
@@ -40,16 +54,4 @@ fleamart-app/
 ├── package.json
 ├── README.md
 └── tsconfig.json
-```
-
-## Stack
-
-Next.js (App Router) + TypeScript, Supabase (Postgres, Auth, Storage), zod, date-fns + @date-fns/tz, Vitest.
-
-## Run it
-
-```bash
-npm install
-npm run dev     # http://localhost:3000
-npm test        # run the tests
 ```
