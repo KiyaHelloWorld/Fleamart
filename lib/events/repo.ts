@@ -4,6 +4,9 @@ import type { EventType, FleaEvent, ReviewStatus, SlotStatus } from "./types";
 export const PUBLIC_COLUMNS = 
     "id, slug, name, organizer, type, region, city, venue, start_at, end_at, daily_hours, fee_min, fee_max, apply_deadline, slot_status, requirements, apply_url, social_url, image_urls, status";
 
+// Stop waiting if the database doesn't answer, so pages show an error instead of loading forever
+const giveUp = () => AbortSignal.timeout(8000);
+
 // A row exactly as the database returns it
 export interface EventRow {
     id: string;
@@ -59,7 +62,8 @@ export async function listPublicEvents(db: SupabaseClient): Promise<FleaEvent[]>
     .select(PUBLIC_COLUMNS)
     .eq("status", "approved")
     .gte("end_at", new Date().toISOString())
-    .order("start_at", { ascending: true });
+    .order("start_at", { ascending: true })
+    .abortSignal(giveUp());
 
     if (error) throw error;
     return ((data ?? []) as unknown as EventRow[]).map(toEvent);
@@ -74,6 +78,7 @@ export async function getPublicEventBySlug(
     .select(PUBLIC_COLUMNS)
     .eq("status", "approved")
     .eq("slug", slug)
+    .abortSignal(giveUp())
     .maybeSingle();
 
     if(error)throw error;
