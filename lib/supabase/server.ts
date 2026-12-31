@@ -1,8 +1,11 @@
 // Connects to supabase using SUPABASE_URL
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 
 export async function createClient() {
+    // Supabase checks the clock to see if a login expired, so wait for a real request.
+    await connection();
     const cookieStore = await cookies();
 
     return createServerClient(

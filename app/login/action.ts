@@ -20,9 +20,12 @@ export async function sendMagicLink (
 		const { error } = await db.auth.signInWithOtp({
 			email, 
 			options: {
-				emailRedirectTo: '${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback',
+				emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback`,
 			},
 		});
-		if (error) return `{ message: 'Couldn't send the link: ${error.message}}`
+		if (error) return { message: `Couldn't send the link: ${error.message}` };
 	}
+
+	// Same message for everyone, so strangers can't find out who is an admin.
+	return { message: "If that email is an admin, a sign-in link is on its way." };
 }
