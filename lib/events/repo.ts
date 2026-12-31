@@ -53,21 +53,14 @@ export function toEvent(row: EventRow): FleaEvent {
   };
 }
 
-export async function listPublicEvents(
-    db: SupabaseClient,
-    filters: { city?: string; type?: EventType } = {}
-): Promise<FleaEvent[]> {
-    let query = db 
+export async function listPublicEvents(db: SupabaseClient): Promise<FleaEvent[]> {
+    const { data, error } = await db
     .from("events")
     .select(PUBLIC_COLUMNS)
     .eq("status", "approved")
     .gte("end_at", new Date().toISOString())
     .order("start_at", { ascending: true });
 
-    if (filters.city) query = query.eq("city", filters.city);
-    if (filters.type) query = query.eq("type", filters.type);
-
-    const { data, error } = await query;
     if (error) throw error;
     return ((data ?? []) as unknown as EventRow[]).map(toEvent);
 }

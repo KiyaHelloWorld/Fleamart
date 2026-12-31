@@ -2,6 +2,7 @@
 
 import type { EventFormState } from "@/app/components/event-form";
 import { createPendingEvent, tooManySubmissions } from "@/lib/events/admin-repo";
+import { isDemo } from "@/lib/events/demo";
 import { makeSlug, parseEventForm, readForm, toRow } from "@/lib/events/form";
 
 const THANKS = "Thanks! We'll check your event before it goes live.";
@@ -15,6 +16,8 @@ export async function submitEvent(_prev: EventFormState, formData: FormData): Pr
   if (result.data.endAt < new Date()) {
     return { values, errors: { endAt: "This event has already ended." }, message: "Fix the fields marked in red." };
   }
+
+  if (isDemo()) return { values: {}, done: true, message: "Form works! This is a demo, so nothing was sent." };
 
   try {
     if (await tooManySubmissions(result.data.contactEmail)) {

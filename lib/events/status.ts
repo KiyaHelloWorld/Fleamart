@@ -17,23 +17,6 @@ export function liveBucket(
     return "upcoming";
 }
 
-export function groupForHome(events: FleaEvent[], now: Date) {
-    const groups = {
-        now: [] as FleaEvent[],
-        weekend: [] as FleaEvent[],
-        upcoming: [] as FleaEvent[],
-    };
-    const sorted = [...events].sort(
-        (a, b) => a.startAt.getTime() - b.startAt.getTime()
-    );
-
-    for (const e of sorted) {
-        const bucket = liveBucket(e, now);
-        if (bucket !== "ended") groups[bucket].push(e);
-    }
-    return groups;
-}
-
 export function canApply(
     e: Pick<FleaEvent, "applyDeadline" | "slotStatus" | "endAt">,
     now: Date

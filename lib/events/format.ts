@@ -23,6 +23,21 @@ export function formatFee(e: Pick<FleaEvent, "feeMin" | "feeMax">): string {
   return `${peso(feeMin)} to ${peso(feeMax)}`;
 }
 
+// "9", "Jan", "Sat" for one day. "9–11", "Jan", "Sat–Mon" for more.
+export function posterDate(e: Pick<FleaEvent, "startAt" | "endAt">) {
+  const part = (d: Date, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-PH", { timeZone: TZ, ...options }).format(d);
+  const range = (options: Intl.DateTimeFormatOptions) => {
+    const [a, b] = [part(e.startAt, options), part(e.endAt, options)];
+    return a === b ? a : `${a}–${b}`;
+  };
+  return { days: range({ day: "numeric" }), month: range({ month: "short" }), weekday: range({ weekday: "short" }) };
+}
+
+// Calendar days in Manila, so a deadline tonight is 0
+export function daysUntil(d: Date, now: Date): number {
+  return Math.round((Date.parse(toManilaDate(d)) - Date.parse(toManilaDate(now))) / (24 * 60 * 60 * 1000));
+}
+
 // For filling form fields: "2026-12-26T10:00" and "2026-12-26"
 export function toManilaInput(d: Date): string {
   return new Date(d.getTime() + 8 * 60 * 60 * 1000).toISOString().slice(0, 16);
