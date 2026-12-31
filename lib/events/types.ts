@@ -1,4 +1,4 @@
-export type EventType = "food" | "crafts" | "thrifts" | "holiday" | "mixed";
+export type EventType = "food" | "crafts" | "thrift" | "seasonal_event" | "mixed";
 export type SlotStatus = "open" | "almost_full" | "closed";
 export type ReviewStatus = "pending" | "approved" | "rejected";
 export type LiveBucket = "now" | "weekend" | "upcoming" | "ended";
