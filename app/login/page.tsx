@@ -9,18 +9,14 @@ export default function LoginPage() {
     useActionState(sendMagicLink, null);
 
     return (
-    <main style={{ padding: 24, maxWidth: 420 }}>
+    <div className="stack" style={{ maxWidth: 420 }}>
       <h1>Admin login</h1>
-      <form action={formAction}>
-        <label htmlFor="email">Email</label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          required
-          style={{ display: "block", width: "100%", margin: "8px 0", padding: 8 }}
-        />
-        <button type="submit" disabled={pending}>
+      <form action={formAction} className="stack" style={{ width: "100%" }}>
+        <div className="field" style={{ width: "100%" }}>
+          <label htmlFor="email">Email</label>
+          <input id="email" name="email" type="email" required autoComplete="email" />
+        </div>
+        <button type="submit" className="btn primary" disabled={pending}>
           {pending ? "Sending…" : "Send me a sign-in link"}
         </button>
       </form>
@@ -31,7 +27,7 @@ export default function LoginPage() {
           <LinkError />
         </Suspense>
       )}
-    </main>
+    </div>
   );
 }
 
@@ -40,7 +36,7 @@ function LinkError() {
   const params = useSearchParams();
   if (params.get("error") !== "link") return null;
   return (
-    <p role="alert">
+    <p role="alert" className="error">
       That sign-in link didn&apos;t work. It may have expired or been opened in
       a different browser. Send a new one.
     </p>

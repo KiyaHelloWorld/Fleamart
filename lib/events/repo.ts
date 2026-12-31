@@ -1,10 +1,34 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { EventType, FleaEvent } from "./types";
+import type { EventType, FleaEvent, ReviewStatus, SlotStatus } from "./types";
 
-const PUBLIC_COLUMNS = 
+export const PUBLIC_COLUMNS = 
     "id, slug, name, organizer, type, region, city, venue, start_at, end_at, daily_hours, fee_min, fee_max, apply_deadline, slot_status, requirements, apply_url, social_url, image_urls, status";
 
-function toEvent(row: any): FleaEvent {
+// A row exactly as the database returns it
+export interface EventRow {
+    id: string;
+    slug: string;
+    name: string;
+    organizer: string;
+    type: EventType;
+    region: string;
+    city: string;
+    venue: string;
+    start_at: string;
+    end_at: string;
+    daily_hours: string | null;
+    fee_min: number | null;
+    fee_max: number | null;
+    apply_deadline: string | null;
+    slot_status: SlotStatus;
+    requirements: string[] | null;
+    apply_url: string | null;
+    social_url: string | null;
+    image_urls: string[] | null;
+    status: ReviewStatus;
+}
+
+export function toEvent(row: EventRow): FleaEvent {
     return {
     id: row.id,
     slug: row.slug,
@@ -45,7 +69,7 @@ export async function listPublicEvents(
 
     const { data, error } = await query;
     if (error) throw error;
-    return (data ?? []).map(toEvent);
+    return ((data ?? []) as unknown as EventRow[]).map(toEvent);
 }
 
 export async function getPublicEventBySlug(
@@ -56,10 +80,9 @@ export async function getPublicEventBySlug(
     .from("events")
     .select(PUBLIC_COLUMNS)
     .eq("status", "approved")
-    .eq("status", "approved")
     .eq("slug", slug)
     .maybeSingle();
 
     if(error)throw error;
-    return data ? toEvent(data) : null; 
+    return data ? toEvent(data as unknown as EventRow) : null; 
 }
