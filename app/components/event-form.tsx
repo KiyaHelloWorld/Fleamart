@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useId, useRef } from "react";
 import { CITIES, SLOT_LABELS, TYPE_LABELS } from "@/lib/events/options";
 import type { Field, FormErrors, FormValues } from "@/lib/events/form";
 import { SubmitButton } from "./submit-button";
@@ -21,6 +21,7 @@ type Props = {
 export function EventForm({ action, initial = {}, submitLabel }: Props) {
   const [state, formAction] = useActionState(action, { values: initial });
   const form = useRef<HTMLFormElement>(null);
+  const uid = useId(); // visited pages stay in the background, so ids must differ
 
   // After a failed send, jump to the first field that needs fixing
   useEffect(() => {
@@ -30,20 +31,20 @@ export function EventForm({ action, initial = {}, submitLabel }: Props) {
   if (state.done) return <p role="status" className="ok"><strong>{state.message}</strong></p>;
 
   const props = (name: Field) => ({
-    id: name,
+    id: `${uid}-${name}`,
     name,
     defaultValue: state.values[name] ?? "",
     "aria-invalid": state.errors?.[name] ? true : undefined,
-    "aria-describedby": state.errors?.[name] ? `${name}-error` : undefined,
+    "aria-describedby": state.errors?.[name] ? `${uid}-${name}-error` : undefined,
   });
   // React clears selects after a send, so redraw them with the chosen value
   const select = (name: Field) => ({ ...props(name), key: `${name}-${state.values[name]}` });
 
   const field = (name: Field, label: string, input: React.ReactNode, full = false) => (
     <div className={full ? "field full" : "field"}>
-      <label htmlFor={name}>{label}</label>
+      <label htmlFor={`${uid}-${name}`}>{label}</label>
       {input}
-      {state.errors?.[name] && <p id={`${name}-error`} className="error small">{state.errors[name]}</p>}
+      {state.errors?.[name] && <p id={`${uid}-${name}-error`} className="error small">{state.errors[name]}</p>}
     </div>
   );
 
@@ -86,8 +87,8 @@ export function EventForm({ action, initial = {}, submitLabel }: Props) {
 
       {/* Hidden from people. Bots fill it in, which gives them away. */}
       <div className="trap" aria-hidden="true">
-        <label htmlFor="website">Website</label>
-        <input id="website" name="website" tabIndex={-1} autoComplete="off" />
+        <label htmlFor={`${uid}-website`}>Website</label>
+        <input id={`${uid}-website`} name="website" tabIndex={-1} autoComplete="off" />
       </div>
 
       <div className="full stack">

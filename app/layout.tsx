@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Archivo } from "next/font/google";
 import Link from "next/link";
+import { isDemo } from "@/lib/events/demo";
 import "./globals.css";
 
 const archivo = Archivo({ subsets: ["latin", "latin-ext"], variable: "--font-archivo" });
@@ -18,11 +19,13 @@ export default function RootLayout({
   return (
     <html lang="en" className={archivo.variable}>
       <body>
+        {isDemo() && <p className="demo-bar small">Demo with made-up bazaars. Nothing here is real.</p>}
         <header className="site-header">
           <div className="wrap">
             <Link href="/" className="logo">Fleamart</Link>
             <nav aria-label="Main">
-              <Link href="/">Find events</Link>
+              <Link href="/events">All bazaars</Link>
+              <Link href="/saved">Saved</Link>
               <Link href="/list-your-event">List your event</Link>
             </nav>
           </div>
