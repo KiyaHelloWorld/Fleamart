@@ -26,6 +26,21 @@ export async function listEventsByStatus(status: ReviewStatus): Promise<AdminEve
   return (data as unknown as AdminRow[]).map(toAdminEvent);
 }
 
+// Events in the same city that start within a day of this one, to spot duplicates
+export async function listEventsNear(city: string, start: Date): Promise<AdminEvent[]> {
+  const day = 24 * 60 * 60 * 1000;
+  const { data, error } = await createAdminClient()
+    .from("events")
+    .select(COLUMNS)
+    .eq("city", city)
+    .neq("status", "rejected")
+    .gte("start_at", new Date(start.getTime() - day).toISOString())
+    .lt("start_at", new Date(start.getTime() + 2 * day).toISOString())
+    .limit(5);
+  if (error) throw error;
+  return (data as unknown as AdminRow[]).map(toAdminEvent);
+}
+
 export async function getEventById(id: string): Promise<AdminEvent | null> {
   const { data, error } = await createAdminClient()
     .from("events").select(COLUMNS).eq("id", id).maybeSingle();

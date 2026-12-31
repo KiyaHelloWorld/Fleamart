@@ -35,7 +35,10 @@ async function Queue({ searchParams }: { searchParams: Search }) {
           <h1>Review events</h1>
           <p className="soft small">Signed in as {email}</p>
         </div>
-        <form action={signOut}><SubmitButton>Sign out</SubmitButton></form>
+        <div className="actions">
+          <Link className="btn" href="/admin/add">Add from a post</Link>
+          <form action={signOut}><SubmitButton>Sign out</SubmitButton></form>
+        </div>
       </div>
       <nav className="tabs" aria-label="Event status">
         {Object.entries(STATUS_LABELS).map(([value, label]) => (

@@ -9,6 +9,8 @@ flowchart TD
   O[Organizer fills in List your event] --> C{Form OK?}
   C -- No --> O
   C -- Yes --> P[(Saved as pending)]
+  F[Admin pastes a Facebook or Instagram post] --> G[AI fills in the form, admin checks it]
+  G --> P
   P --> Q[Admin signs in and reviews it]
   Q -- Edit --> Q
   Q -- Reject --> R[(Rejected, hidden)]
@@ -34,6 +36,7 @@ flowchart TD
 | `/login` | Admins | Emails a sign-in link |
 | `/admin` | Admins | Approve, reject, take down |
 | `/admin/events/[id]` | Admins | Edit an event |
+| `/admin/add` | Admins | Paste a post or screenshot and AI fills in the event |
 
 ## Setup
 
@@ -60,10 +63,11 @@ app/
 ├── list-your-event/          # Public form and its action
 ├── login/                    # Admin login
 ├── auth/callback/route.ts    # Turns the emailed link into a login
-├── admin/                    # Review queue, edit page and their actions
+├── admin/                    # Review queue, edit page, add from a post
 ├── components/               # Shared form, event details, submit button
 └── globals.css               # All the styles: phone first, then tablet (640px) and laptop (1024px)
 lib/
+├── ai/read-post.ts           # Sends a post to Claude and gets the details back
 ├── auth/                     # requireAdmin() and isAdmin()
 ├── events/
 │   ├── repo.ts               # Public reads (approved only)
@@ -71,6 +75,7 @@ lib/
 │   ├── form.ts               # Form rules
 │   ├── format.ts             # Dates and fees as text, in Manila time
 │   ├── options.ts            # Cities and labels
+│   ├── post.ts               # What the AI must return, and how it fills the form
 │   ├── status.ts             # Now / this week / upcoming, canApply
 │   └── types.ts
 └── supabase/                 # server.ts (public key), admin.ts (secret key)
