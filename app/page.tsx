@@ -34,8 +34,8 @@ async function Events({ searchParams }: { searchParams: Search }) {
   const groups = groupForHome(events, now);
 
   return (
-    <>
-      <Form action="/" className="filters" key={`${city}-${type}`}>
+    <div className="split browse">
+      <Form action="/" className="filters sticky" key={`${city}-${type}`}>
         <div className="field">
           <label htmlFor="city">City</label>
           <select id="city" name="city" defaultValue={city ?? ""}>
@@ -53,19 +53,21 @@ async function Events({ searchParams }: { searchParams: Search }) {
         <button type="submit" className="btn">Filter</button>
       </Form>
 
-      <Section title="Happening now" events={groups.now} now={now} />
-      <Section title="This week" events={groups.weekend} now={now} />
-      <Section title="Upcoming" events={groups.upcoming} now={now} />
+      <div className="results">
+        <Section title="Happening now" events={groups.now} now={now} />
+        <Section title="This week" events={groups.weekend} now={now} />
+        <Section title="Upcoming" events={groups.upcoming} now={now} />
 
-      {events.length === 0 && (
-        <div className="stack">
-          <h2>No events {city || type ? "match these filters" : "yet"}</h2>
-          {city || type
-            ? <Link href="/">Show all events</Link>
-            : <Link href="/list-your-event">List the first one</Link>}
-        </div>
-      )}
-    </>
+        {events.length === 0 && (
+          <div className="stack">
+            <h2>No events {city || type ? "match these filters" : "yet"}</h2>
+            {city || type
+              ? <Link href="/">Show all events</Link>
+              : <Link href="/list-your-event">List the first one</Link>}
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -74,7 +76,7 @@ function Section({ title, events, now }: { title: string; events: FleaEvent[]; n
   return (
     <section>
       <h2>{title}</h2>
-      <ul className="event-list">
+      <ul className="event-list cards">
         {events.map((e) => (
           <li key={e.id}>
             <Link href={`/events/${e.slug}`} className="event-link">
@@ -82,8 +84,8 @@ function Section({ title, events, now }: { title: string; events: FleaEvent[]; n
                 <strong>{e.name}</strong><br />
                 <span className="soft small">{formatWhen(e)} · {e.city}</span>
               </span>
-              <span className="side small">
-                {formatFee(e)}<br />
+              <span className="small">
+                {formatFee(e)}{" · "}
                 <Slots event={e} now={now} />
               </span>
             </Link>

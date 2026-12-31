@@ -26,7 +26,7 @@ p { margin: 0; }
 a { color: inherit; text-underline-offset: 3px; }
 :focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
 
-.wrap { width: 100%; max-width: 760px; margin: 0 auto; padding-inline: 20px; }
+.wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding-inline: 20px; }
 .page { padding-block: 40px 72px; display: grid; gap: 32px; grid-template-columns: minmax(0, 1fr); }
 .stack { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); justify-items: start; }
 .soft { color: var(--soft); }
@@ -63,21 +63,27 @@ input, select, textarea {
 }
 textarea { min-height: 96px; resize: vertical; }
 [aria-invalid="true"] { border-color: var(--red); }
-.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.form-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .form-grid .full { grid-column: 1 / -1; }
-.filters { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: end; }
+.filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: end; }
+.filters .btn { grid-column: 1 / -1; }
 .trap { position: absolute; left: -9999px; }
+
+/* Page layouts: one column on phones, side by side on laptops (see the end) */
+.split { display: grid; gap: 32px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.results { display: grid; gap: 32px; grid-template-columns: minmax(0, 1fr); }
 
 /* Event lists */
 .event-list { list-style: none; margin: 12px 0 0; padding: 0; border-top: 1px solid var(--line); }
 .event-list > li { border-bottom: 1px solid var(--line); }
-.event-link { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; padding: 14px 0; text-decoration: none; }
+.event-link { display: grid; gap: 4px; padding: 14px 0; text-decoration: none; }
 .event-link:hover strong { text-decoration: underline; }
-.event-link .side { text-align: right; }
 .review { padding: 16px 0; display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
 summary { cursor: pointer; min-height: 32px; }
 
 /* Event details */
+.apply { border-top: 1px solid var(--line); padding-top: 20px; }
+.price { font-size: 24px; font-weight: 700; }
 .facts { display: grid; grid-template-columns: 110px minmax(0, 1fr); margin: 0; width: 100%; }
 .facts dt, .facts dd { padding: 10px 0; margin: 0; border-top: 1px solid var(--line); }
 .facts dt { color: var(--soft); }
@@ -88,9 +94,31 @@ summary { cursor: pointer; min-height: 32px; }
 .tabs a[aria-current="page"] { border-color: var(--red); font-weight: 600; }
 .between { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
 
-@media (max-width: 560px) {
-  .form-grid, .event-link { grid-template-columns: minmax(0, 1fr); }
-  .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .filters .btn { grid-column: 1 / -1; }
-  .event-link .side { text-align: left; }
+/* Tablet and up */
+@media (min-width: 640px) {
+  .wrap { padding-inline: 32px; }
+  .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filters { grid-template-columns: 1fr 1fr auto; }
+  .filters .btn { grid-column: auto; }
+
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; border: 0; }
+  .cards > li { border: 1px solid var(--line); border-radius: 10px; }
+  .cards > li:hover { border-color: var(--field); }
+  .cards .event-link { height: 100%; padding: 16px; align-content: space-between; gap: 16px; }
+
+  .review { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+  .review details { grid-column: 1 / -1; grid-row: 2; }
+}
+
+/* Laptop and up */
+@media (min-width: 1024px) {
+  .page { padding-block: 56px 96px; }
+  .split { gap: 56px; }
+  .split.browse { grid-template-columns: 220px minmax(0, 1fr); }
+  .split.detail { grid-template-columns: minmax(0, 1fr) 320px; }
+  .split.form { grid-template-columns: 300px minmax(0, 1fr); }
+  .sticky { position: sticky; top: 24px; }
+  .filters { grid-template-columns: minmax(0, 1fr); }
+  .apply { border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+  .apply .actions, .apply .btn { width: 100%; }
 }

@@ -1,7 +1,7 @@
 "use server";
 
 import type { EventFormState } from "@/app/components/event-form";
-import { createPendingEvent } from "@/lib/events/admin-repo";
+import { createPendingEvent, tooManySubmissions } from "@/lib/events/admin-repo";
 import { makeSlug, parseEventForm, readForm, toRow } from "@/lib/events/form";
 
 const THANKS = "Thanks! We'll check your event before it goes live.";
@@ -17,6 +17,9 @@ export async function submitEvent(_prev: EventFormState, formData: FormData): Pr
   }
 
   try {
+    if (await tooManySubmissions(result.data.contactEmail)) {
+      return { values, message: "We've had too many events sent in. Try again tomorrow." };
+    }
     const saved = await createPendingEvent(toRow(result.data), makeSlug(result.data.name));
     if (saved === "duplicate") return { values, message: "You've already sent this event." };
   } catch (error) {

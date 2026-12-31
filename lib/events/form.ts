@@ -57,7 +57,7 @@ const schema = z.object({
     .transform((v) => v.split("\n").map((l) => l.trim()).filter(Boolean)),
   applyUrl: link,
   socialUrl: link,
-  contactEmail: z.string().trim().max(200).pipe(z.email("Enter a valid email.")),
+  contactEmail: z.string().trim().toLowerCase().max(200).pipe(z.email("Enter a valid email.")),
 });
 
 export function readForm(formData: FormData): FormValues {

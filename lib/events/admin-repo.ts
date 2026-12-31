@@ -5,7 +5,7 @@ import type { FleaEvent, ReviewStatus } from "./types";
 import type { toRow } from "./form";
 
 // These skip the database security rules. Call requireAdmin() before all of
-// them except createPendingEvent.
+// them except createPendingEvent and tooManySubmissions.
 
 export type AdminEvent = FleaEvent & { contactEmail: string };
 type AdminRow = EventRow & { contact_email: string };
@@ -39,6 +39,24 @@ export async function createPendingEvent(row: EventInput, slug: string): Promise
   if (error?.code === DUPLICATE) return "duplicate";
   if (error) throw error;
   return "saved";
+}
+
+// Slows down spam: at most 5 events a day per email, and 30 an hour from everyone.
+const DAILY_PER_EMAIL = 5;
+const HOURLY_TOTAL = 30;
+
+export async function tooManySubmissions(email: string): Promise<boolean> {
+  const db = createAdminClient();
+  const since = (hours: number) => new Date(Date.now() - hours * 60 * 60 * 1000).toISOString();
+  const count = () => db.from("events").select("id", { count: "exact", head: true });
+
+  const [mine, everyone] = await Promise.all([
+    count().eq("contact_email", email).gte("created_at", since(24)),
+    count().gte("created_at", since(1)),
+  ]);
+  if (mine.error) throw mine.error;
+  if (everyone.error) throw everyone.error;
+  return (mine.count ?? 0) >= DAILY_PER_EMAIL || (everyone.count ?? 0) >= HOURLY_TOTAL;
 }
 
 export async function updateEvent(id: string, row: EventInput): Promise<"saved" | "duplicate"> {

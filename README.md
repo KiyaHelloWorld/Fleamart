@@ -49,7 +49,7 @@ Check your work with `npm test`, `npm run lint` and `npm run build`.
 
 - Delete the sample events: `delete from events where slug like 'sample-%';`
 - Set the same variables from `.env` on your host, with your live address as `NEXT_PUBLIC_SITE_URL`.
-- Watch for spam. The form has a hidden trap field for bots, but no limit on how often someone can send it.
+- The form takes at most 5 events a day per email and 30 an hour in total. Change the limits in `lib/events/admin-repo.ts`.
 
 ## File structure
 
@@ -62,7 +62,7 @@ app/
 ├── auth/callback/route.ts    # Turns the emailed link into a login
 ├── admin/                    # Review queue, edit page and their actions
 ├── components/               # Shared form, event details, submit button
-└── globals.css               # All the styles
+└── globals.css               # All the styles: phone first, then tablet (640px) and laptop (1024px)
 lib/
 ├── auth/                     # requireAdmin() and isAdmin()
 ├── events/
